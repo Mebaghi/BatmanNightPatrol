@@ -7,26 +7,27 @@ public class BatmanStateController : MonoBehaviour
     /// </summary>
     public enum BatmanState
     {
-        Normal,     // Normal patrol mode
-        Stealth,    // Slow movement + low light
-        Alert       // Alert mode (red/blue blinking + alarm)
+        Normal,
+        Stealth,
+        Alert
     }
 
     [Header("Current State")]
     public BatmanState currentState = BatmanState.Normal;
 
     [Header("References")]
-    public BatmanMovement movementScript;   // Controls movement speed
-    public Light batmanLight;               // Main light on Batman's head
-    public Light redAlertLight;             // Red alert light
-    public Light blueAlertLight;            // Blue alert light
-    public AudioSource alarmAudio;           // Alarm sound source
+    public BatmanMovement movementScript;
+    public Light batmanLight;
+    public Light redAlertLight;
+    public Light blueAlertLight;
+    public AudioSource alarmAudio;
 
     [Header("Alert Settings")]
-    public float alertBlinkInterval = 0.3f; // Time between red/blue switches
+    public float alertBlinkInterval = 0.3f;
 
-    private bool isAlertActive = false;      // Is Alert mode active?
-    private float alertTimer = 0f;           // Timer for blinking
+    private bool isAlertActive = false;
+    private float alertTimer = 0f;
+    private bool isRedLightOn = true;   // 👈 کلید حل مشکل
 
     void Update()
     {
@@ -37,9 +38,6 @@ public class BatmanStateController : MonoBehaviour
 
     /// <summary>
     /// Checks keyboard input and switches Batman state
-    /// N     -> Normal
-    /// C     -> Stealth
-    /// Space -> Alert
     /// </summary>
     void CheckInput()
     {
@@ -89,9 +87,17 @@ public class BatmanStateController : MonoBehaviour
     /// </summary>
     void EnableAlert()
     {
+        if (isAlertActive)
+            return;
+
         isAlertActive = true;
+        alertTimer = 0f;
+        isRedLightOn = true;
 
         batmanLight.enabled = false;
+
+        redAlertLight.enabled = true;
+        blueAlertLight.enabled = false;
 
         if (!alarmAudio.isPlaying)
             alarmAudio.Play();
@@ -124,8 +130,11 @@ public class BatmanStateController : MonoBehaviour
 
         if (alertTimer >= alertBlinkInterval)
         {
-            redAlertLight.enabled = !redAlertLight.enabled;
-            blueAlertLight.enabled = !blueAlertLight.enabled;
+            isRedLightOn = !isRedLightOn;
+
+            redAlertLight.enabled = isRedLightOn;
+            blueAlertLight.enabled = !isRedLightOn;
+
             alertTimer = 0f;
         }
     }
