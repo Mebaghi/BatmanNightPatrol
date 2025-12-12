@@ -3,33 +3,40 @@
 public class BatmanStateController : MonoBehaviour
 {
     /// <summary>
-    /// حالت‌های بتمن:
-    /// Normal = حالت عادی
-    /// Stealth = مخفی‌کاری (سرعت و نور کم)
-    /// Alert = هشدار (در گام بعد فعال می‌کنیم)
+    /// All possible states of Batman
     /// </summary>
     public enum BatmanState
     {
-        Normal,
-        Stealth,
-        Alert
+        Normal,     // Normal patrol mode
+        Stealth,    // Slow movement + low light
+        Alert       // Warning mode (blinking light)
     }
 
     [Header("Current State")]
     public BatmanState currentState = BatmanState.Normal;
 
     [Header("References")]
-    public BatmanMovement movementScript;   // اسکریپت کنترل حرکت
-    public Light batmanLight;               // نوری که روی سر بتمن قرار دارد
+    public BatmanMovement movementScript;   // Controls Batman movement speed
+    public Light batmanLight;               // Light placed on Batman's head
+
+    [Header("Alert Settings")]
+    public float alertBlinkInterval = 0.3f; // Time between light blinks (seconds)
+
+    private bool isAlertActive = false;      // Is Alert mode currently active?
+    private float alertTimer = 0f;           // Timer for blinking logic
 
     void Update()
     {
-        CheckInput();        // دریافت کلیدها برای تغییر حالت
-        UpdateBatmanState(); // اعمال رفتار حالت‌ها
+        CheckInput();
+        UpdateBatmanState();
+        HandleAlertLight();
     }
 
     /// <summary>
-    /// بررسی کلیدهای N، C و Space برای تغییر حالت
+    /// Checks keyboard input and changes Batman state
+    /// N     -> Normal
+    /// C     -> Stealth
+    /// Space -> Alert
     /// </summary>
     void CheckInput()
     {
@@ -48,28 +55,55 @@ public class BatmanStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// رفتار مربوط به هر حالت را اعمال می‌کند
-    /// Normal = نور و سرعت عادی
-    /// Stealth = سرعت کمتر + نور ضعیف‌تر
-    /// Alert = در گام بعد کامل می‌کنیم
+    /// Applies behavior based on the current Batman state
     /// </summary>
     void UpdateBatmanState()
     {
         switch (currentState)
         {
             case BatmanState.Normal:
-                movementScript.normalSpeed = 2f;   // سرعت عادی
-                batmanLight.intensity = 2f;        // نور عادی
+                // Disable alert behavior
+                isAlertActive = false;
+                batmanLight.enabled = true;
+
+                // Normal movement and light
+                movementScript.normalSpeed = 2f;
+                movementScript.boostSpeed = 4f;
+                batmanLight.intensity = 2f;
                 break;
 
             case BatmanState.Stealth:
-                movementScript.normalSpeed = 1f;   // سرعت کمتر
-                batmanLight.intensity = 0.4f;      // نور خیلی کم
+                // Disable alert behavior
+                isAlertActive = false;
+                batmanLight.enabled = true;
+
+                // Slow movement and low light
+                movementScript.normalSpeed = 1f;
+                movementScript.boostSpeed = 2f;
+                batmanLight.intensity = 0.4f;
                 break;
 
             case BatmanState.Alert:
-                // در گام ۵ کامل می‌شود (نور چشمک‌زن + آلارم)
+                // Enable alert blinking
+                isAlertActive = true;
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Makes the Batman light blink when Alert mode is active
+    /// </summary>
+    void HandleAlertLight()
+    {
+        if (!isAlertActive)
+            return;
+
+        alertTimer += Time.deltaTime;
+
+        if (alertTimer >= alertBlinkInterval)
+        {
+            batmanLight.enabled = !batmanLight.enabled;
+            alertTimer = 0f;
         }
     }
 }
