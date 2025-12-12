@@ -3,10 +3,10 @@
 public class BatmanStateController : MonoBehaviour
 {
     /// <summary>
-    /// حالت‌های ممکن برای بتمن:
+    /// حالت‌های بتمن:
     /// Normal = حالت عادی
-    /// Stealth = حالت مخفی‌کاری
-    /// Alert = حالت هشدار
+    /// Stealth = مخفی‌کاری (سرعت و نور کم)
+    /// Alert = هشدار (در گام بعد فعال می‌کنیم)
     /// </summary>
     public enum BatmanState
     {
@@ -18,14 +18,18 @@ public class BatmanStateController : MonoBehaviour
     [Header("Current State")]
     public BatmanState currentState = BatmanState.Normal;
 
+    [Header("References")]
+    public BatmanMovement movementScript;   // اسکریپت کنترل حرکت
+    public Light batmanLight;               // نوری که روی سر بتمن قرار دارد
+
     void Update()
     {
-        CheckInput();        // گرفتن ورودی از صفحه کلید
-        UpdateBatmanState(); // اجرا کردن حالت انتخاب شده
+        CheckInput();        // دریافت کلیدها برای تغییر حالت
+        UpdateBatmanState(); // اعمال رفتار حالت‌ها
     }
 
     /// <summary>
-    /// بررسی اینکه کاربر چه کلیدی زده و تغییر حالت بر اساس آن
+    /// بررسی کلیدهای N، C و Space برای تغییر حالت
     /// </summary>
     void CheckInput()
     {
@@ -44,24 +48,27 @@ public class BatmanStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// اجرای منطق مربوط به هر حالت بتمن
-    /// فعلاً فقط پیام در کنسول چاپ می‌کنیم
-    /// بعداً رفتار کامل می‌کنیم
+    /// رفتار مربوط به هر حالت را اعمال می‌کند
+    /// Normal = نور و سرعت عادی
+    /// Stealth = سرعت کمتر + نور ضعیف‌تر
+    /// Alert = در گام بعد کامل می‌کنیم
     /// </summary>
     void UpdateBatmanState()
     {
         switch (currentState)
         {
             case BatmanState.Normal:
-                Debug.Log("Batman is in NORMAL mode");
+                movementScript.normalSpeed = 2f;   // سرعت عادی
+                batmanLight.intensity = 2f;        // نور عادی
                 break;
 
             case BatmanState.Stealth:
-                Debug.Log("Batman is in STEALTH mode");
+                movementScript.normalSpeed = 1f;   // سرعت کمتر
+                batmanLight.intensity = 0.4f;      // نور خیلی کم
                 break;
 
             case BatmanState.Alert:
-                Debug.Log("Batman is in ALERT mode");
+                // در گام ۵ کامل می‌شود (نور چشمک‌زن + آلارم)
                 break;
         }
     }
