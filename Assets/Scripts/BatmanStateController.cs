@@ -9,20 +9,21 @@ public class BatmanStateController : MonoBehaviour
     {
         Normal,     // Normal patrol mode
         Stealth,    // Slow movement + low light
-        Alert       // Warning mode (blinking light)
+        Alert       // Alert mode (blinking light + alarm sound)
     }
 
     [Header("Current State")]
     public BatmanState currentState = BatmanState.Normal;
 
     [Header("References")]
-    public BatmanMovement movementScript;   // Controls Batman movement speed
+    public BatmanMovement movementScript;   // Controls Batman movement
     public Light batmanLight;               // Light placed on Batman's head
+    public AudioSource alarmAudio;           // Alarm sound source
 
     [Header("Alert Settings")]
     public float alertBlinkInterval = 0.3f; // Time between light blinks (seconds)
 
-    private bool isAlertActive = false;      // Is Alert mode currently active?
+    private bool isAlertActive = false;      // Is Alert mode active?
     private float alertTimer = 0f;           // Timer for blinking logic
 
     void Update()
@@ -33,7 +34,7 @@ public class BatmanStateController : MonoBehaviour
     }
 
     /// <summary>
-    /// Checks keyboard input and changes Batman state
+    /// Checks keyboard input and switches Batman state
     /// N     -> Normal
     /// C     -> Stealth
     /// Space -> Alert
@@ -66,6 +67,10 @@ public class BatmanStateController : MonoBehaviour
                 isAlertActive = false;
                 batmanLight.enabled = true;
 
+                // Stop alarm sound
+                if (alarmAudio.isPlaying)
+                    alarmAudio.Stop();
+
                 // Normal movement and light
                 movementScript.normalSpeed = 2f;
                 movementScript.boostSpeed = 4f;
@@ -77,6 +82,10 @@ public class BatmanStateController : MonoBehaviour
                 isAlertActive = false;
                 batmanLight.enabled = true;
 
+                // Stop alarm sound
+                if (alarmAudio.isPlaying)
+                    alarmAudio.Stop();
+
                 // Slow movement and low light
                 movementScript.normalSpeed = 1f;
                 movementScript.boostSpeed = 2f;
@@ -84,14 +93,19 @@ public class BatmanStateController : MonoBehaviour
                 break;
 
             case BatmanState.Alert:
-                // Enable alert blinking
+                // Enable alert behavior
                 isAlertActive = true;
+
+                // Play alarm sound (looped)
+                if (!alarmAudio.isPlaying)
+                    alarmAudio.Play();
+
                 break;
         }
     }
 
     /// <summary>
-    /// Makes the Batman light blink when Alert mode is active
+    /// Makes the Batman light blink on and off during Alert mode
     /// </summary>
     void HandleAlertLight()
     {
