@@ -1,4 +1,6 @@
 Batman Night Patrol
+
+
 Project Overview
 Batman Night Patrol is a simple night patrol simulation developed using the Unity game engine. The project allows the player to control Batman in a dark, nighttime environment inspired by the city of Gotham. By switching between different behavior states, the player can experience variations in movement speed, lighting, and alert effects that simulate a realistic patrol scenario.
 The main objective of this project is to practice fundamental game development concepts such as character control, state-based behavior management, dynamic lighting, and audio-visual feedback.
